@@ -4,6 +4,18 @@ CircuitLoft is an open-source 3D electronics workbench, circuit simulator, and P
 
 [Live Demo](https://amirmahdi-abd.github.io/circuitloft/)
 
+![CircuitLoft's 3D workbench showing a breadboard amplifier wired to a virtual oscilloscope, power supply, and signal source](docs/images/circuitloft-3d-workbench.jpg)
+
+*The analog BJT amplifier running in the live 3D demo.*
+
+## Why I built CircuitLoft
+
+CircuitLoft is my first open-source project. I started it during my electrical engineering studies to help students across all electrical engineering specializations get more hands-on practice with the concepts they learn in class.
+
+## Project status and roadmap
+
+Electronics is the current focus, and the workbench and labs are still in development. The next step is to improve the electronics experience and add more hands-on experiments. From there, I plan to build out the tracks for digital and embedded systems, power electronics, and telecommunications and RF, and gradually extend the project to other specializations. There’s still a long way to go before CircuitLoft can offer a useful set of labs across the whole field.
+
 ## Get started
 
 Use [Node.js 24 LTS](https://nodejs.org/) with npm and a browser with WebGL 2 support. The included GLB models are ready to use.
@@ -31,3 +43,7 @@ npm run preview
 Vite writes the static site to `dist/`. `npm run preview` serves that build at [http://localhost:4173](http://localhost:4173). You can deploy `dist/` to a static web host at the site root or under a subdirectory. The optional `VITE_ISSUES_URL` build variable overrides the feedback dialog's issue tracker URL.
 
 See [Contributing](CONTRIBUTING.md) for the branch workflow, [LICENSE](LICENSE) for the source code license, and [Third-party notices](THIRD_PARTY_NOTICES.md) for models, brands, and dependencies.
+
+## Acknowledgments
+
+Thank you to the professors and students who helped build and shape CircuitLoft, especially my fellow students at my university. I’m grateful for the time and ideas you shared along the way.
