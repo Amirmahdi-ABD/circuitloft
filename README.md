@@ -2,6 +2,8 @@
 
 CircuitLoft is an open-source 3D electronics workbench, circuit simulator, and PCB editor. Build a circuit on a virtual breadboard, inspect it in the schematic editor, or lay it out as a PCB.
 
+[Live Demo](https://amirmahdi-abd.github.io/circuitloft/)
+
 ## Get started
 
 Use [Node.js 24 LTS](https://nodejs.org/) with npm and a browser with WebGL 2 support. The included GLB models are ready to use.
