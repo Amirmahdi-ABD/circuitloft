@@ -8,6 +8,27 @@ CircuitLoft is an open-source 3D electronics workbench, circuit simulator, and P
 
 *The analog BJT amplifier running in the live 3D demo.*
 
+## Quick Preview
+
+https://github.com/user-attachments/assets/c6ff0c4a-53c7-48a7-bf42-54c49a29738e
+
+*A short walkthrough of the interactive 3D workbench in action.*
+
+## Key Features
+
+- **Unified Workspace:** Build circuits on a virtual 3D breadboard, inspect them in the schematic editor, and lay them out as a PCB within a single environment.
+- **Virtual Bench Instruments:** Test and observe circuits with integrated tools including a virtual oscilloscope, power supply, and signal source.
+- **Browser-Based 3D Engine:** Built with WebGL 2 and Vite for interactive circuit visualization directly in the browser.
+- **Bilingual UI:** Supports both English and Persian interfaces.
+
+## Planned Tracks
+
+Development is expanding beyond the core electronics workbench toward:
+
+- Digital systems
+- Power electronics
+- RF and telecommunications
+
 ## Why I built CircuitLoft
 
 CircuitLoft is my first open-source project. I started it during my electrical engineering studies to help students across all electrical engineering specializations get more hands-on practice with the concepts they learn in class.
