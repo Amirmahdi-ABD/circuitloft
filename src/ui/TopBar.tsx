@@ -86,6 +86,15 @@ import {
   InstIconRigolScope,
   InstIconRollsDmm,
 } from './InstrumentRibbonIcons';
+import { CircuitLoftLogo } from './CircuitLoftLogo';
+import {
+  ACCENT_SWATCHES,
+  APPEARANCE_PRESETS,
+  type AppearanceConfig,
+  type AppearanceFontId,
+  type AppearancePresetId,
+  type MotionPreference,
+} from './appearance';
 
 export type RibbonTabId = 'simulation' | 'instruments' | 'view';
 
@@ -105,6 +114,12 @@ export interface TopBarProps {
   ribbonCollapsed: boolean;
   onToggleRibbonCollapsed: (next?: boolean) => void;
   onOpenBetaFeedback?: () => void;
+  appearance: AppearanceConfig;
+  onSelectPreset: (preset: AppearancePresetId) => void;
+  onSetAccentHex: (hex: string) => void;
+  onSetFont: (font: AppearanceFontId) => void;
+  onSetMotion: (motion: MotionPreference) => void;
+  onResetAppearance: () => void;
 }
 
 interface QuickSearchEntry {
@@ -484,6 +499,12 @@ export const TopBar: React.FC<TopBarProps> = React.memo(({
   ribbonCollapsed,
   onToggleRibbonCollapsed,
   onOpenBetaFeedback,
+  appearance,
+  onSelectPreset,
+  onSetAccentHex,
+  onSetFont,
+  onSetMotion,
+  onResetAppearance,
 }) => {
   const lang = useStudioStore((s) => s.lang);
   const theme = useStudioStore((s) => s.theme);
@@ -1419,9 +1440,11 @@ export const TopBar: React.FC<TopBarProps> = React.memo(({
           <div className="vc-ribbon-title-start">
             <div className="vc-ribbon-brand">
               <div className="vc-ribbon-brand-mark" aria-hidden="true">
-                <Zap size={13} strokeWidth={2.6} />
+                <CircuitLoftLogo size={24} />
               </div>
-              <span className="vc-ribbon-brand-name eng-ltr">CircuitLoft</span>
+              <span className="vc-ribbon-brand-name eng-ltr">
+                CIRCUIT<span className="vc-brand-word-light">LOFT</span>
+              </span>
             </div>
 
             <div className="vc-ribbon-qat" role="toolbar" aria-label="Quick Access Toolbar">
@@ -1604,14 +1627,15 @@ export const TopBar: React.FC<TopBarProps> = React.memo(({
             <button
               ref={settingsBtnRef}
               type="button"
-              className={`vc-qat-btn ${settingsOpen ? 'active' : ''}`}
+              className={`vc-qat-btn vc-qat-customize ${settingsOpen ? 'active' : ''}`}
               onClick={onToggleSettings}
               title={t.settingsTitle}
               aria-label={t.settingsTitle}
               aria-expanded={settingsOpen}
               data-testid="settings-btn"
             >
-              <Settings size={13} />
+              <Sliders size={13} />
+              <span>{t.settingsCustomizeBtn}</span>
             </button>
 
             <button
@@ -3135,18 +3159,18 @@ export const TopBar: React.FC<TopBarProps> = React.memo(({
         </div>
       )}
 
-      {/* ==================== CORNER SETTINGS POPOVER (Theme, Sound, Language, Quality, Crisp Edges) ==================== */}
+      {/* ==================== ANCHORED CUSTOMIZE & SETTINGS POPOVER ==================== */}
       {settingsOpen && (
         <div
           ref={settingsPopoverRef}
-          className="vc-settings-popover vc-glass"
+          className="vc-settings-popover vc-glass vc-scroll"
           role="dialog"
           aria-label={t.settingsTitle}
           data-testid="settings-popover"
         >
           <div className="vc-settings-header">
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Settings size={14} style={{ color: 'var(--accent)' }} />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+              <Sliders size={13.5} style={{ color: 'var(--accent)' }} />
               {t.settingsTitle}
             </span>
             <button
@@ -3160,126 +3184,290 @@ export const TopBar: React.FC<TopBarProps> = React.memo(({
             </button>
           </div>
 
-          <div className="vc-settings-row">
-            <span className="vc-settings-label">{t.settingsTheme}</span>
-            <div className="vc-seg" style={{ width: '100%' }}>
-              <button
-                type="button"
-                className={`vc-seg-btn ${theme === 'dark' ? 'active' : ''}`}
-                style={{ flex: 1, justifyContent: 'center' }}
-                onClick={() => setTheme('dark')}
-                data-testid="settings-theme-dark"
-              >
-                <Moon size={12} />
-                <span>{t.themeDark}</span>
-              </button>
-              <button
-                type="button"
-                className={`vc-seg-btn ${theme === 'light' ? 'active' : ''}`}
-                style={{ flex: 1, justifyContent: 'center' }}
-                onClick={() => setTheme('light')}
-                data-testid="settings-theme-light"
-              >
-                <Sun size={12} />
-                <span>{t.themeLight}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="vc-settings-row">
-            <span className="vc-settings-label">{t.settingsSound}</span>
-            <div className="vc-seg" style={{ width: '100%' }}>
-              <button
-                type="button"
-                className={`vc-seg-btn ${!muted ? 'active' : ''}`}
-                style={{ flex: 1, justifyContent: 'center' }}
-                onClick={() => setMuted(false)}
-                data-testid="settings-sound-on"
-              >
-                <Volume2 size={12} />
-                <span>{t.unmuteAudio}</span>
-              </button>
-              <button
-                type="button"
-                className={`vc-seg-btn ${muted ? 'active' : ''}`}
-                style={{ flex: 1, justifyContent: 'center' }}
-                onClick={() => setMuted(true)}
-                data-testid="settings-sound-off"
-              >
-                <VolumeX size={12} />
-                <span>{t.muteAudio}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="vc-settings-row">
-            <span className="vc-settings-label">{t.settingsLanguage}</span>
-            <div className="vc-seg" style={{ width: '100%' }}>
-              <button
-                type="button"
-                className={`vc-seg-btn ${lang === 'fa' ? 'active' : ''}`}
-                style={{ flex: 1, justifyContent: 'center' }}
-                onClick={() => setLang('fa')}
-                data-testid="settings-lang-fa"
-              >
-                <Globe size={12} />
-                <span>فارسی (FA)</span>
-              </button>
-              <button
-                type="button"
-                className={`vc-seg-btn ${lang === 'en' ? 'active' : ''}`}
-                style={{ flex: 1, justifyContent: 'center' }}
-                onClick={() => setLang('en')}
-                data-testid="settings-lang-en"
-              >
-                <Globe size={12} />
-                <span className="eng-ltr">English (EN)</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="vc-settings-row">
-            <span className="vc-settings-label">{t.settingsQuality}</span>
-            <div className="vc-seg" style={{ width: '100%' }} dir="ltr">
-              {QUALITY_OPTIONS.map((q) => (
-                <button
-                  key={q.id}
-                  type="button"
-                  className={`vc-seg-btn eng-ltr ${qualityMode === q.id ? 'active' : ''}`}
-                  style={{ flex: 1, justifyContent: 'center', fontSize: 10.5 }}
-                  onClick={() => onSetQualityMode(q.id)}
-                  data-testid={`settings-quality-${q.id}`}
-                >
-                  {q.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="vc-settings-row">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={crispEdges}
-              className={`vc-settings-toggle-row ${crispEdges ? 'active' : ''}`}
-              onClick={() => onToggleCrispEdges(!crispEdges)}
-              data-testid="settings-crisp-edges-toggle"
-            >
-              <div className="vc-settings-toggle-text">
-                <span className="vc-settings-toggle-title">
-                  <Sparkles size={12} className="vc-settings-toggle-icon" />
-                  <span>{t.settingsCrispEdges}</span>
-                </span>
-                <span className="vc-settings-toggle-desc">{t.settingsCrispEdgesDesc}</span>
+          <div className="vc-settings-body">
+            {/* 1. 5 Architectural Theme Presets */}
+            <div className="vc-settings-row">
+              <span className="vc-settings-label">{t.settingsPresets}</span>
+              <div className="vc-preset-grid" role="radiogroup" aria-label={t.settingsPresets}>
+                {APPEARANCE_PRESETS.map((preset) => {
+                  const effectiveSurface =
+                    theme === 'light'
+                      ? 'swiss-light'
+                      : appearance.preset === 'swiss-light'
+                        ? appearance.lastDarkPreset
+                        : appearance.preset;
+                  const isActive = effectiveSurface === preset.id;
+                  const legacyTestId =
+                    preset.id === 'braun-dark'
+                      ? 'settings-theme-dark'
+                      : preset.id === 'swiss-light'
+                        ? 'settings-theme-light'
+                        : `settings-preset-${preset.id}`;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isActive}
+                      className={`vc-preset-tile ${isActive ? 'active' : ''}`}
+                      onClick={() => onSelectPreset(preset.id)}
+                      data-testid={legacyTestId}
+                    >
+                      <span
+                        className="vc-preset-chip"
+                        style={{ backgroundColor: preset.chipBg }}
+                        aria-hidden="true"
+                      >
+                        <span
+                          className="vc-preset-chip-accent"
+                          style={{ backgroundColor: preset.defaultAccent }}
+                        />
+                      </span>
+                      <span>{lang === 'fa' ? preset.labelFa : preset.labelEn}</span>
+                    </button>
+                  );
+                })}
               </div>
-              <span
-                className={`vc-toggle-switch ${crispEdges ? 'on' : ''}`}
-                dir="ltr"
-                aria-hidden="true"
+            </div>
+
+            {/* 2. Accent Color Matrix + Free Custom HEX Picker */}
+            <div className="vc-settings-row">
+              <div className="vc-settings-label">
+                <span>{t.settingsAccent}</span>
+                <span className="eng-ltr" style={{ color: 'var(--accent)', fontSize: 10.2 }}>
+                  {appearance.accentHex.toUpperCase()}
+                </span>
+              </div>
+              <div className="vc-accent-grid" role="group" aria-label={t.settingsAccent}>
+                {ACCENT_SWATCHES.map((swatch) => {
+                  const isActive =
+                    appearance.accentHex.toLowerCase() === swatch.hex.toLowerCase();
+                  return (
+                    <button
+                      key={swatch.hex}
+                      type="button"
+                      className={`vc-accent-cell ${isActive ? 'active' : ''}`}
+                      style={{ backgroundColor: swatch.hex }}
+                      onClick={() => onSetAccentHex(swatch.hex)}
+                      title={lang === 'fa' ? swatch.nameFa : swatch.nameEn}
+                      aria-label={lang === 'fa' ? swatch.nameFa : swatch.nameEn}
+                      data-testid={`settings-accent-${swatch.hex.slice(1)}`}
+                    />
+                  );
+                })}
+                <label
+                  className="vc-accent-cell vc-accent-custom-cell"
+                  title={lang === 'fa' ? 'انتخاب رنگ دلخواه' : 'Pick Custom Accent Color'}
+                >
+                  <span aria-hidden="true">+</span>
+                  <input
+                    type="color"
+                    className="vc-accent-custom-input"
+                    value={appearance.accentHex}
+                    onChange={(e) => onSetAccentHex(e.target.value)}
+                    aria-label={lang === 'fa' ? 'انتخاب رنگ دلخواه' : 'Custom Accent Color'}
+                    data-testid="settings-accent-picker"
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* 3. Header Layout (2-Row Ribbon vs 1-Row Compact) */}
+            <div className="vc-settings-row">
+              <span className="vc-settings-label">{t.settingsHeaderLayout}</span>
+              <div className="vc-seg" style={{ width: '100%' }}>
+                <button
+                  type="button"
+                  className={`vc-seg-btn ${!ribbonCollapsed ? 'active' : ''}`}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => onToggleRibbonCollapsed(false)}
+                  data-testid="settings-header-ribbon"
+                >
+                  <span>{t.settingsHeaderRibbon}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`vc-seg-btn ${ribbonCollapsed ? 'active' : ''}`}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => onToggleRibbonCollapsed(true)}
+                  data-testid="settings-header-compact"
+                >
+                  <span>{t.settingsHeaderCompact}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 4. Typography Profile */}
+            <div className="vc-settings-row">
+              <span className="vc-settings-label">{t.settingsFont}</span>
+              <div className="vc-seg" style={{ width: '100%' }}>
+                <button
+                  type="button"
+                  className={`vc-seg-btn ${appearance.font === 'industrial' ? 'active' : ''}`}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => onSetFont('industrial')}
+                  data-testid="settings-font-industrial"
+                >
+                  <span>{t.settingsFontIndustrial}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`vc-seg-btn ${appearance.font === 'modern' ? 'active' : ''}`}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => onSetFont('modern')}
+                  data-testid="settings-font-modern"
+                >
+                  <span>{t.settingsFontModern}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`vc-seg-btn ${appearance.font === 'mono' ? 'active' : ''}`}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => onSetFont('mono')}
+                  data-testid="settings-font-mono"
+                >
+                  <span>{t.settingsFontMono}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 5. UI Animations Toggle (Performance Kill-Switch) */}
+            <div className="vc-settings-row">
+              <div className="vc-settings-label">
+                <span>{t.settingsMotion}</span>
+              </div>
+              <div className="vc-seg" style={{ width: '100%' }}>
+                <button
+                  type="button"
+                  className={`vc-seg-btn ${appearance.motion === 'on' ? 'active' : ''}`}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => onSetMotion('on')}
+                  data-testid="settings-motion-on"
+                >
+                  <span>{t.settingsMotionOn}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`vc-seg-btn ${appearance.motion === 'off' ? 'active' : ''}`}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => onSetMotion('off')}
+                  data-testid="settings-motion-off"
+                >
+                  <span>{t.settingsMotionOff}</span>
+                </button>
+              </div>
+              <span className="vc-settings-toggle-desc">{t.settingsMotionDesc}</span>
+            </div>
+
+            {/* 6. Language (English Default / Persian RTL) */}
+            <div className="vc-settings-row">
+              <span className="vc-settings-label">{t.settingsLanguage}</span>
+              <div className="vc-seg" style={{ width: '100%' }}>
+                <button
+                  type="button"
+                  className={`vc-seg-btn ${lang === 'en' ? 'active' : ''}`}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => setLang('en')}
+                  data-testid="settings-lang-en"
+                >
+                  <Globe size={12} />
+                  <span className="eng-ltr">English (EN)</span>
+                </button>
+                <button
+                  type="button"
+                  className={`vc-seg-btn ${lang === 'fa' ? 'active' : ''}`}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => setLang('fa')}
+                  data-testid="settings-lang-fa"
+                >
+                  <Globe size={12} />
+                  <span>فارسی (FA)</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 7. Sound Effects */}
+            <div className="vc-settings-row">
+              <span className="vc-settings-label">{t.settingsSound}</span>
+              <div className="vc-seg" style={{ width: '100%' }}>
+                <button
+                  type="button"
+                  className={`vc-seg-btn ${!muted ? 'active' : ''}`}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => setMuted(false)}
+                  data-testid="settings-sound-on"
+                >
+                  <Volume2 size={12} />
+                  <span>{t.unmuteAudio}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`vc-seg-btn ${muted ? 'active' : ''}`}
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => setMuted(true)}
+                  data-testid="settings-sound-off"
+                >
+                  <VolumeX size={12} />
+                  <span>{t.muteAudio}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 8. 3D Render Quality */}
+            <div className="vc-settings-row">
+              <span className="vc-settings-label">{t.settingsQuality}</span>
+              <div className="vc-seg" style={{ width: '100%' }} dir="ltr">
+                {QUALITY_OPTIONS.map((q) => (
+                  <button
+                    key={q.id}
+                    type="button"
+                    className={`vc-seg-btn eng-ltr ${qualityMode === q.id ? 'active' : ''}`}
+                    style={{ flex: 1, justifyContent: 'center', fontSize: 10.5 }}
+                    onClick={() => onSetQualityMode(q.id)}
+                    data-testid={`settings-quality-${q.id}`}
+                  >
+                    {q.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 9. Crisp Edges & Reset Appearance */}
+            <div className="vc-settings-row">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={crispEdges}
+                className={`vc-settings-toggle-row ${crispEdges ? 'active' : ''}`}
+                onClick={() => onToggleCrispEdges(!crispEdges)}
+                data-testid="settings-crisp-edges-toggle"
               >
-                <span className="vc-toggle-thumb" />
-              </span>
-            </button>
+                <div className="vc-settings-toggle-text">
+                  <span className="vc-settings-toggle-title">
+                    <Sparkles size={12} className="vc-settings-toggle-icon" />
+                    <span>{t.settingsCrispEdges}</span>
+                  </span>
+                  <span className="vc-settings-toggle-desc">{t.settingsCrispEdgesDesc}</span>
+                </div>
+                <span
+                  className={`vc-toggle-switch ${crispEdges ? 'on' : ''}`}
+                  dir="ltr"
+                  aria-hidden="true"
+                >
+                  <span className="vc-toggle-thumb" />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="vc-settings-reset-btn"
+                onClick={onResetAppearance}
+                data-testid="settings-reset-appearance"
+              >
+                <RefreshCw size={11.5} />
+                <span>{t.settingsResetAppearance}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

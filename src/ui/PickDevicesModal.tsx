@@ -497,7 +497,7 @@ export const PickDevicesModal: React.FC = () => {
         <div className="vc-modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap' }}>
             <div className="vc-brand-mark" style={{ width: 28, height: 28 }}>
-              <Cpu size={15} color="#ffffff" strokeWidth={2.4} />
+              <Cpu size={15} strokeWidth={2.4} />
             </div>
             <h2 className="vc-modal-title">{t.pickModalTitle}</h2>
             <span className="vc-badge vc-badge-accent eng-ltr">

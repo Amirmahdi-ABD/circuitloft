@@ -54,7 +54,22 @@ export interface StudioTranslations {
 
   // Phase 2.5 Settings Popover, Show V/I, Datasheet & RIGOL Screen/Measure
   settingsTitle: string;
+  settingsCustomizeBtn: string;
   settingsTheme: string;
+  settingsPresets: string;
+  settingsAccent: string;
+  settingsFont: string;
+  settingsFontIndustrial: string;
+  settingsFontModern: string;
+  settingsFontMono: string;
+  settingsMotion: string;
+  settingsMotionOn: string;
+  settingsMotionOff: string;
+  settingsMotionDesc: string;
+  settingsHeaderLayout: string;
+  settingsHeaderRibbon: string;
+  settingsHeaderCompact: string;
+  settingsResetAppearance: string;
   settingsSound: string;
   settingsLanguage: string;
   settingsQuality: string;
@@ -796,8 +811,23 @@ export const TRANSLATIONS: Record<StudioLang, StudioTranslations> = {
     rfWaveChannelH: 'میدان مغناطیسی',
     repairAll: 'تعمیر قطعات سوخته',
 
-    settingsTitle: 'تنظیمات',
+    settingsTitle: 'تنظیمات و شخصی‌سازی',
+    settingsCustomizeBtn: 'شخصی‌سازی',
     settingsTheme: 'تم محیط کار',
+    settingsPresets: 'پالت‌های آماده',
+    settingsAccent: 'رنگ اصلی (Accent)',
+    settingsFont: 'تایپوگرافی',
+    settingsFontIndustrial: 'صنعتی',
+    settingsFontModern: 'مدرن',
+    settingsFontMono: 'مونواسپیس',
+    settingsMotion: 'انیمیشن رابط کاربری',
+    settingsMotionOn: 'روشن (روان)',
+    settingsMotionOff: 'خاموش (حداکثر FPS)',
+    settingsMotionDesc: 'در حالت خاموش بار پردازشی انیمیشن UI صفر است',
+    settingsHeaderLayout: 'نوار ابزار بالا',
+    settingsHeaderRibbon: 'ریبون ۲ ردیفه',
+    settingsHeaderCompact: 'جمع‌وجور ۱ ردیفه',
+    settingsResetAppearance: 'بازنشانی ظاهر',
     settingsSound: 'افکت‌های صوتی',
     settingsLanguage: 'زبان رابط کاربری',
     settingsQuality: 'کیفیت گرافیکی',
@@ -1596,8 +1626,23 @@ export const TRANSLATIONS: Record<StudioLang, StudioTranslations> = {
     rfWaveChannelH: 'H-Field',
     repairAll: 'Repair Burned',
 
-    settingsTitle: 'Settings',
+    settingsTitle: 'Appearance & Settings',
+    settingsCustomizeBtn: 'Customize',
     settingsTheme: 'Theme',
+    settingsPresets: 'Theme Presets',
+    settingsAccent: 'Accent Color',
+    settingsFont: 'Typography',
+    settingsFontIndustrial: 'Industrial',
+    settingsFontModern: 'Modern',
+    settingsFontMono: 'Mono',
+    settingsMotion: 'UI Animations',
+    settingsMotionOn: 'On (Smooth)',
+    settingsMotionOff: 'Off (Max FPS)',
+    settingsMotionDesc: 'Off disables all UI transitions for zero render overhead',
+    settingsHeaderLayout: 'Header Layout',
+    settingsHeaderRibbon: '2-Row Ribbon',
+    settingsHeaderCompact: '1-Row Compact',
+    settingsResetAppearance: 'Reset Appearance',
     settingsSound: 'Sound Effects',
     settingsLanguage: 'Language',
     settingsQuality: 'Render Quality',

@@ -46,7 +46,7 @@ describe('useStudioStore & .vclab persistence', () => {
     expect(s.wires).toHaveLength(0);
     expect(s.canUndo).toBe(false);
     expect(s.canRedo).toBe(false);
-    expect(s.lang).toBe('fa');
+    expect(s.lang).toBe('en');
     expect(s.theme).toBe('dark');
   });
 

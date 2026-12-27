@@ -407,7 +407,7 @@ export const createWorkbenchSlice: StudioSliceCreator<WorkbenchSlice> = (set, ge
   collisionWarning: null,
   pickModalOpen: false,
   theme: 'dark',
-  lang: 'fa',
+  lang: 'en',
   activeSubTrack: DEFAULT_SUBTRACK_ID,
   returnStudio: null,
   showPins: false,

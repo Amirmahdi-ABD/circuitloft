@@ -261,6 +261,25 @@ export const ViewportHud: React.FC<ViewportHudProps> = React.memo(({
   const lastBurnoutEvent = useStudioStore((s) => s.lastBurnoutEvent);
   const pickModalOpen = useStudioStore((s) => s.pickModalOpen);
   const focusedInstrumentId = useStudioStore((s) => s.focusedInstrumentId);
+  const hasSelectedValuePill = useStudioStore((s) => {
+    if (
+      s.selection?.kind !== 'component' ||
+      s.activeTool !== 'select' ||
+      s.rfWaveView ||
+      s.datasheetModal !== null
+    ) {
+      return false;
+    }
+    const comp = s.components.find((c) => c.id === s.selection?.id);
+    if (!comp || !comp.value) return false;
+    const dev = getCatalogDevice(comp.catalogId);
+    return Boolean(
+      dev &&
+        (dev.valueEditable ||
+          comp.catalogId === 'battery-box-dc' ||
+          comp.catalogId === 'battery-9v-6f22')
+    );
+  });
   const activeCursorLight = useStudioStore((s) => {
     const following = s.sceneObjects.find((o) => o.shape === 'light-cursor' && o.lightFollowCursor);
     if (following) return following;
@@ -878,7 +897,7 @@ export const ViewportHud: React.FC<ViewportHudProps> = React.memo(({
                 onClick={handleLaunchAnalogDemo}
                 data-testid="onboarding-demo-analog"
               >
-                <span className="vc-onboarding-demo-icon" style={{ color: '#38bdf8' }}>
+                <span className="vc-onboarding-demo-icon" style={{ color: 'var(--accent)' }}>
                   <Activity size={16} />
                 </span>
                 <span className="vc-onboarding-demo-text">
@@ -1008,7 +1027,8 @@ export const ViewportHud: React.FC<ViewportHudProps> = React.memo(({
         !controlsHintDismissed &&
         !focusedInstrumentId &&
         !isBenchEmpty &&
-        !contextPillNode && (
+        !contextPillNode &&
+        !hasSelectedValuePill && (
           <div className="vc-controls-hint vc-glass" data-testid="controls-hint-bar">
             <span>
               {lang === 'fa' ? (
