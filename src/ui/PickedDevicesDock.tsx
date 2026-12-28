@@ -191,6 +191,15 @@ const CircuitTreeTab: React.FC = React.memo(() => {
     setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const BranchChevron = lang === 'fa' ? ChevronLeft : ChevronRight;
+  const isCircuitCompletelyEmpty =
+    !q &&
+    modules.length === 0 &&
+    components.length === 0 &&
+    instruments.length === 0 &&
+    wires.length === 0 &&
+    activeNets.length === 0;
+
   return (
     <div className="vc-tree-panel" data-testid="circuit-tree-panel">
       <div className="vc-tree-filter-bar">
@@ -215,6 +224,19 @@ const CircuitTreeTab: React.FC = React.memo(() => {
         )}
       </div>
 
+      {isCircuitCompletelyEmpty ? (
+        <div className="vc-tree-empty-card" data-testid="circuit-tree-empty-state">
+          <FolderTree size={18} style={{ color: 'var(--text-muted)' }} />
+          <div className="vc-tree-empty-title">
+            {lang === 'fa' ? 'هنوز مداری ساخته نشده' : 'No active circuit yet'}
+          </div>
+          <div className="vc-tree-empty-desc">
+            {lang === 'fa'
+              ? 'یک بردبورد قرار دهید یا یکی از مدارهای آماده را باز کنید تا قطعات و گره‌های زنده اینجا نمایش داده شوند.'
+              : 'Place a breadboard or load a starter circuit to inspect live components, wires, and electrical nets.'}
+          </div>
+        </div>
+      ) : (
       <div className="vc-tree-body vc-scroll">
         {/* Branch 1: Breadboards */}
         <div className="vc-tree-branch">
@@ -225,7 +247,7 @@ const CircuitTreeTab: React.FC = React.memo(() => {
             aria-expanded={expanded.modules}
             data-testid="tree-branch-modules"
           >
-            {expanded.modules ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+            {expanded.modules ? <ChevronDown size={12} /> : <BranchChevron size={12} />}
             <Layers size={12} style={{ color: '#94a3b8' }} />
             <span className="vc-tree-branch-label">{t.treeBreadboards}</span>
             <span className="vc-tree-branch-count eng-ltr">{filteredModules.length}</span>
@@ -278,7 +300,7 @@ const CircuitTreeTab: React.FC = React.memo(() => {
             aria-expanded={expanded.components}
             data-testid="tree-branch-components"
           >
-            {expanded.components ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+            {expanded.components ? <ChevronDown size={12} /> : <BranchChevron size={12} />}
             <Cpu size={12} style={{ color: '#38bdf8' }} />
             <span className="vc-tree-branch-label">{t.treeComponents}</span>
             <span className="vc-tree-branch-count eng-ltr">{filteredComponents.length}</span>
@@ -345,7 +367,7 @@ const CircuitTreeTab: React.FC = React.memo(() => {
             aria-expanded={expanded.instruments}
             data-testid="tree-branch-instruments"
           >
-            {expanded.instruments ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+            {expanded.instruments ? <ChevronDown size={12} /> : <BranchChevron size={12} />}
             <Monitor size={12} style={{ color: '#34d399' }} />
             <span className="vc-tree-branch-label">{t.treeInstruments}</span>
             <span className="vc-tree-branch-count eng-ltr">{filteredInstruments.length}</span>
@@ -402,7 +424,7 @@ const CircuitTreeTab: React.FC = React.memo(() => {
             aria-expanded={expanded.wires}
             data-testid="tree-branch-wires"
           >
-            {expanded.wires ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+            {expanded.wires ? <ChevronDown size={12} /> : <BranchChevron size={12} />}
             <Cable size={12} style={{ color: '#fbbf24' }} />
             <span className="vc-tree-branch-label">{t.treeWires}</span>
             <span className="vc-tree-branch-count eng-ltr">{filteredWires.length}</span>
@@ -457,7 +479,7 @@ const CircuitTreeTab: React.FC = React.memo(() => {
             aria-expanded={expanded.nets}
             data-testid="tree-branch-nets"
           >
-            {expanded.nets ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+            {expanded.nets ? <ChevronDown size={12} /> : <BranchChevron size={12} />}
             <Zap size={12} style={{ color: '#f59e0b' }} />
             <span className="vc-tree-branch-label">{t.treeNets}</span>
             <span className="vc-tree-branch-count eng-ltr">{filteredNets.length}</span>
@@ -469,13 +491,38 @@ const CircuitTreeTab: React.FC = React.memo(() => {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 });
 
 export const PickedDevicesDock: React.FC = React.memo(() => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 960 : false
+  );
+  const autoCollapsedByViewportRef = useRef(
+    typeof window !== 'undefined' ? window.innerWidth <= 960 : false
+  );
   const [dockTab, setDockTab] = useState<DockTab>('picked');
+
+  // Auto-collapse dock when resizing onto narrow/tablet viewports so center HUDs never collide,
+  // and restore automatically when returning to desktop width if it was viewport-collapsed.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => {
+      if (window.innerWidth <= 960) {
+        setCollapsed((prev) => {
+          if (!prev) autoCollapsedByViewportRef.current = true;
+          return true;
+        });
+      } else if (autoCollapsedByViewportRef.current) {
+        autoCollapsedByViewportRef.current = false;
+        setCollapsed(false);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const lang = useStudioStore((s) => s.lang);
   const pickedDeviceIds = useStudioStore((s) => s.pickedDeviceIds);
@@ -556,7 +603,10 @@ export const PickedDevicesDock: React.FC = React.memo(() => {
           <button
             type="button"
             className="vc-btn vc-btn-icon"
-            onClick={() => setCollapsed(false)}
+            onClick={() => {
+              autoCollapsedByViewportRef.current = false;
+              setCollapsed(false);
+            }}
             title={t.pickedDockTitle}
             aria-label={t.pickedDockTitle}
           >
@@ -625,7 +675,10 @@ export const PickedDevicesDock: React.FC = React.memo(() => {
           type="button"
           className="vc-btn vc-btn-icon"
           style={{ width: 24, height: 24, flexShrink: 0 }}
-          onClick={() => setCollapsed(true)}
+          onClick={() => {
+            autoCollapsedByViewportRef.current = false;
+            setCollapsed(true);
+          }}
           title="Collapse"
           aria-label="Collapse"
         >

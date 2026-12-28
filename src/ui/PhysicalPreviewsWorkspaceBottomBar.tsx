@@ -80,14 +80,17 @@ export const WorkspaceBottomBar: React.FC<WorkspaceBottomBarProps> = React.memo(
   };
 
   const fpsRounded = perfStats ? Math.round(perfStats.fps) : null;
+  const isIdle = Boolean(perfStats?.isIdle);
   const fpsTierClass =
     fpsRounded === null
       ? ''
-      : fpsRounded >= 48
-        ? 'fps-good'
-        : fpsRounded >= 28
-          ? 'fps-warn'
-          : 'fps-low';
+      : isIdle
+        ? 'fps-idle'
+        : fpsRounded >= 48
+          ? 'fps-good'
+          : fpsRounded >= 28
+            ? 'fps-warn'
+            : 'fps-low';
 
   const fpsTooltip = perfStats
     ? [
@@ -223,12 +226,14 @@ export const WorkspaceBottomBar: React.FC<WorkspaceBottomBarProps> = React.memo(
             data-testid="hud-fps-pill"
           >
             <span className="vc-fps-dot" aria-hidden="true" />
-            <span className="vc-fps-val">{fpsRounded} FPS</span>
-            <span style={{ opacity: 0.4 }}>·</span>
-            {perfStats.isIdle ? (
+            {isIdle ? (
               <span className="vc-cst-fps-idle">IDLE</span>
             ) : (
-              <span>{perfStats.frameTimeMs.toFixed(1)} ms</span>
+              <>
+                <span className="vc-fps-val">{fpsRounded} FPS</span>
+                <span style={{ opacity: 0.4 }}>·</span>
+                <span>{perfStats.frameTimeMs.toFixed(1)} ms</span>
+              </>
             )}
           </button>
         ) : modeTag ? (

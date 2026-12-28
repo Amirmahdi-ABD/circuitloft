@@ -37,8 +37,21 @@ import { InstrumentMiniHud } from './ui/InstrumentMiniHud';
 import { PickedDevicesDock } from './ui/PickedDevicesDock';
 import { RigolMiniHud } from './ui/RigolMiniHud';
 import { TopBar } from './ui/TopBar';
+import { CircuitLoftLogo } from './ui/CircuitLoftLogo';
 import { ViewportHud, type ToastMessage } from './ui/ViewportHud';
 import { WorkspaceBottomBar } from './ui/WorkspaceBottomBar';
+import {
+  DEFAULT_APPEARANCE,
+  applyAppearanceToDocument,
+  getPresetSpec,
+  loadAppearanceConfig,
+  normalizeHexColor,
+  persistAppearanceConfig,
+  type AppearanceConfig,
+  type AppearanceFontId,
+  type AppearancePresetId,
+  type MotionPreference,
+} from './ui/appearance';
 
 const LearningStudioView = lazy(() =>
   import('./ui/LearningStudioView').then((m) => ({ default: m.LearningStudioView }))
@@ -90,8 +103,13 @@ const StudioLazyFallback: React.FC<StudioLazyFallbackProps> = ({ mode, label }) 
     data-testid="studio-lazy-fallback"
   >
     <div className="vc-lazy-card">
-      <span className="vc-lazy-spinner" aria-hidden="true" />
-      <span>{label}</span>
+      <div className="vc-lazy-card-row">
+        <CircuitLoftLogo size={26} />
+        <span className="vc-lazy-label">{label}</span>
+      </div>
+      <div className="vc-lazy-bar" aria-hidden="true">
+        <div className="vc-lazy-bar-fill" />
+      </div>
     </div>
   </div>
 );
@@ -358,6 +376,12 @@ interface WorkbenchShellProps {
   onSetQualityMode: (mode: QualityMode) => void;
   crispEdges: boolean;
   onToggleCrispEdges: (next?: boolean) => void;
+  appearance: AppearanceConfig;
+  onSelectPreset: (preset: AppearancePresetId) => void;
+  onSetAccentHex: (hex: string) => void;
+  onSetFont: (font: AppearanceFontId) => void;
+  onSetMotion: (motion: MotionPreference) => void;
+  onResetAppearance: () => void;
 }
 
 const WorkbenchShell: React.FC<WorkbenchShellProps> = ({
@@ -365,6 +389,12 @@ const WorkbenchShell: React.FC<WorkbenchShellProps> = ({
   onSetQualityMode,
   crispEdges,
   onToggleCrispEdges,
+  appearance,
+  onSelectPreset,
+  onSetAccentHex,
+  onSetFont,
+  onSetMotion,
+  onResetAppearance,
 }) => {
   const lang = useStudioStore((s) => s.lang);
   const pickModalOpen = useStudioStore((s) => s.pickModalOpen);
@@ -992,6 +1022,12 @@ const WorkbenchShell: React.FC<WorkbenchShellProps> = ({
           ribbonCollapsed={ribbonCollapsed}
           onToggleRibbonCollapsed={handleToggleRibbonCollapsed}
           onOpenBetaFeedback={handleOpenBetaFeedback}
+          appearance={appearance}
+          onSelectPreset={onSelectPreset}
+          onSetAccentHex={onSetAccentHex}
+          onSetFont={onSetFont}
+          onSetMotion={onSetMotion}
+          onResetAppearance={onResetAppearance}
         />
         <PickedDevicesDock />
         <ViewportHud
@@ -1121,6 +1157,61 @@ export const App: React.FC = () => {
   const hydratedRef = useRef(false);
   const [qualityMode, setQualityMode] = useState<QualityMode>('auto');
   const [crispEdges, setCrispEdgesState] = useState<boolean>(() => loadCrispEdgesPreference());
+  const [appearance, setAppearance] = useState<AppearanceConfig>(() => loadAppearanceConfig());
+
+  const updateAppearance = useCallback(
+    (updater: (prev: AppearanceConfig) => AppearanceConfig) => {
+      setAppearance((prev) => {
+        const next = updater(prev);
+        persistAppearanceConfig(next);
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleSelectPreset = useCallback(
+    (presetId: AppearancePresetId) => {
+      const spec = getPresetSpec(presetId);
+      useStudioStore.getState().setTheme(spec.baseTheme);
+      updateAppearance((prev) => ({
+        ...prev,
+        preset: presetId,
+        lastDarkPreset: presetId === 'swiss-light' ? prev.lastDarkPreset : presetId,
+        accentHex: spec.defaultAccent,
+      }));
+    },
+    [updateAppearance]
+  );
+
+  const handleSetAccentHex = useCallback(
+    (hex: string) => {
+      const normalized = normalizeHexColor(hex);
+      updateAppearance((prev) => ({ ...prev, accentHex: normalized }));
+    },
+    [updateAppearance]
+  );
+
+  const handleSetFont = useCallback(
+    (font: AppearanceFontId) => {
+      updateAppearance((prev) => ({ ...prev, font }));
+    },
+    [updateAppearance]
+  );
+
+  const handleSetMotion = useCallback(
+    (motion: MotionPreference) => {
+      updateAppearance((prev) => ({ ...prev, motion }));
+    },
+    [updateAppearance]
+  );
+
+  const handleResetAppearance = useCallback(() => {
+    useStudioStore.getState().setTheme('dark');
+    const next: AppearanceConfig = { ...DEFAULT_APPEARANCE };
+    persistAppearanceConfig(next);
+    setAppearance(next);
+  }, []);
 
   const handleToggleCrispEdges = useCallback((next?: boolean) => {
     setCrispEdgesState((prev) => {
@@ -1294,8 +1385,46 @@ export const App: React.FC = () => {
   }, [lang]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    applyAppearanceToDocument(appearance, theme);
+  }, [appearance, theme]);
+
+  // Dismiss pre-hydration instant boot loader smoothly once the workbench shell paints
+  useEffect(() => {
+    const loader = document.getElementById('vc-boot-loader');
+    if (!loader) return;
+    const bootStart =
+      typeof (window as unknown as { __vcBootStart?: number }).__vcBootStart === 'number'
+        ? (window as unknown as { __vcBootStart?: number }).__vcBootStart!
+        : Date.now();
+    const minHoldMs = document.documentElement.dataset.motion === 'off' ? 0 : 280;
+    const elapsed = Date.now() - bootStart;
+    const remaining = Math.max(0, minHoldMs - elapsed);
+
+    let removeTimer: number | null = null;
+    let raf1 = 0;
+    let raf2 = 0;
+
+    const fadeOut = () => {
+      loader.classList.add('is-done');
+      const fadeMs = document.documentElement.dataset.motion === 'off' ? 0 : 260;
+      removeTimer = window.setTimeout(() => {
+        loader.remove();
+      }, fadeMs);
+    };
+
+    const startTimer = window.setTimeout(() => {
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(fadeOut);
+      });
+    }, remaining);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      if (removeTimer !== null) window.clearTimeout(removeTimer);
+      if (raf1) window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+    };
+  }, []);
 
   // Imperative debounced auto-save (1200 ms) ONLY on structural / user-editable changes
   // Zero <App> React re-renders and zero localStorage churn on 16 Hz live telemetry write-backs!
@@ -1411,6 +1540,12 @@ export const App: React.FC = () => {
         onSetQualityMode={setQualityMode}
         crispEdges={crispEdges}
         onToggleCrispEdges={handleToggleCrispEdges}
+        appearance={appearance}
+        onSelectPreset={handleSelectPreset}
+        onSetAccentHex={handleSetAccentHex}
+        onSetFont={handleSetFont}
+        onSetMotion={handleSetMotion}
+        onResetAppearance={handleResetAppearance}
       />
       {datasheetModalNode}
       {bbxModalNode}
