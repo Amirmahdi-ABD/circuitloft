@@ -1,8 +1,8 @@
 /**
- * CircuitLoft — Bespoke Geometric C·L PCB Trace Brand Mark
+ * CircuitLoft — Bespoke Modern Geometric C·L PCB Trace Brand Mark
  *
- * Pure vector SVG monogram combining a 45° chamfered PCB "C" trace,
- * interlocking architectural "L" loft trace, and dual copper via pads.
+ * Pure vector SVG monogram combining a smooth rounded-corner PCB "C" trace,
+ * interlocking architectural "L" trace, and dual copper via pads inside a modern squircle.
  * Adapts automatically to Dark/Light surfaces and any custom Accent color.
  */
 
@@ -28,34 +28,34 @@ export const CircuitLoftLogo: React.FC<CircuitLoftLogoProps> = React.memo(
         y="1.25"
         width="29.5"
         height="29.5"
-        rx="3"
-        fill="var(--bg-input)"
+        rx="7.5"
+        fill="var(--bg-panel-elevated)"
         stroke="var(--border-strong)"
         strokeWidth="1.25"
       />
       <path
-        d="M23.5 8.5 H12 L8.5 12 V20 L12 23.5 H19.5"
+        d="M22.5 8.75 H12.5 C10 8.75 8.75 10 8.75 12.5 V19.5 C8.75 22 10 23.25 12.5 23.25 H19.25"
         stroke="var(--text-primary)"
-        strokeWidth="2.5"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
       <path
-        d="M15.5 12.5 V19 H23.5"
+        d="M15.25 12.75 V18.25 C15.25 18.8 15.7 19.25 16.25 19.25 H22.5"
         stroke="var(--accent)"
-        strokeWidth="2.5"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
       <circle
-        cx="23.5"
-        cy="8.5"
-        r="2.15"
-        fill="var(--bg-input)"
+        cx="23"
+        cy="8.75"
+        r="2.1"
+        fill="var(--bg-panel-elevated)"
         stroke="var(--text-primary)"
         strokeWidth="1.75"
       />
-      <circle cx="23.5" cy="19" r="2.25" fill="var(--accent)" />
+      <circle cx="23" cy="19.25" r="2.3" fill="var(--accent)" />
     </svg>
   )
 );

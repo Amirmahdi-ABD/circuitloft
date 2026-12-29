@@ -44,17 +44,17 @@ export const APPEARANCE_PRESETS: readonly AppearancePresetSpec[] = [
   {
     id: 'braun-dark',
     baseTheme: 'dark',
-    labelEn: 'Carbon',
-    labelFa: 'کربن',
-    chipBg: '#111113',
+    labelEn: 'Cobalt',
+    labelFa: 'کبالت',
+    chipBg: '#0f131b',
     defaultAccent: '#3b82f6',
   },
   {
     id: 'swiss-light',
     baseTheme: 'light',
-    labelEn: 'Paper',
-    labelFa: 'کاغذی',
-    chipBg: '#f5f4f0',
+    labelEn: 'Daylight',
+    labelFa: 'روشن',
+    chipBg: '#ffffff',
     defaultAccent: '#2563eb',
   },
   {
@@ -62,7 +62,7 @@ export const APPEARANCE_PRESETS: readonly AppearancePresetSpec[] = [
     baseTheme: 'dark',
     labelEn: 'Mineral',
     labelFa: 'مینرال',
-    chipBg: '#0f1314',
+    chipBg: '#0f1416',
     defaultAccent: '#10b981',
   },
   {
@@ -70,7 +70,7 @@ export const APPEARANCE_PRESETS: readonly AppearancePresetSpec[] = [
     baseTheme: 'dark',
     labelEn: 'Bronze',
     labelFa: 'برنز',
-    chipBg: '#141110',
+    chipBg: '#161210',
     defaultAccent: '#d49a45',
   },
   {
@@ -78,7 +78,7 @@ export const APPEARANCE_PRESETS: readonly AppearancePresetSpec[] = [
     baseTheme: 'dark',
     labelEn: 'Mono',
     labelFa: 'مونو',
-    chipBg: '#0e0e0e',
+    chipBg: '#101012',
     defaultAccent: '#e5e5e5',
   },
 ] as const;
