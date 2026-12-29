@@ -6,7 +6,7 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect x='1' y='1' width='30' height='30' rx='4' fill='%23111113' stroke='%232e2e34' stroke-width='1.5'/%3E%3Cpath d='M23.5 8.5H12L8.5 12V20L12 23.5H19.5' stroke='%23f2f1ed' stroke-width='2.6' stroke-linecap='square'/%3E%3Cpath d='M15.5 12.5V19H23.5' stroke='%233b82f6' stroke-width='2.6' stroke-linecap='square'/%3E%3Ccircle cx='23.5' cy='8.5' r='2.1' fill='%23111113' stroke='%23f2f1ed' stroke-width='1.7'/%3E%3Ccircle cx='23.5' cy='19' r='2.25' fill='%233b82f6'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect x='1.25' y='1.25' width='29.5' height='29.5' rx='7.5' fill='%23101520' stroke='%232e3b52' stroke-width='1.4'/%3E%3Cpath d='M22.5 8.75H12.5C10 8.75 8.75 10 8.75 12.5V19.5C8.75 22 10 23.25 12.5 23.25H19.25' stroke='%23f1f5f9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15.25 12.75V18.25C15.25 18.8 15.7 19.25 16.25 19.25H22.5' stroke='%233b82f6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='23' cy='8.75' r='2.1' fill='%23101520' stroke='%23f1f5f9' stroke-width='1.75'/%3E%3Ccircle cx='23' cy='19.25' r='2.3' fill='%233b82f6'/%3E%3C/svg%3E"
     />
     <title>CircuitLoft — 3D Electronics Engineering Lab</title>
     <meta
@@ -56,13 +56,14 @@
     </script>
     <style>
       #vc-boot-loader {
-        --boot-bg: #0b0b0c;
-        --boot-panel: #111113;
-        --boot-border: rgba(255, 255, 255, 0.14);
-        --boot-grid: rgba(255, 255, 255, 0.032);
-        --boot-text: #f2f1ed;
-        --boot-muted: #8c8b85;
-        --boot-track: rgba(255, 255, 255, 0.08);
+        --boot-bg: #090c12;
+        --boot-panel: #101520;
+        --boot-elev: #171e2d;
+        --boot-border: rgba(148, 175, 225, 0.16);
+        --boot-grid: rgba(148, 175, 225, 0.04);
+        --boot-text: #f1f5f9;
+        --boot-muted: #8b9bb4;
+        --boot-track: rgba(148, 175, 225, 0.12);
         --boot-accent-active: var(--boot-accent, #3b82f6);
         position: fixed;
         inset: 0;
@@ -72,9 +73,10 @@
         justify-content: center;
         background-color: var(--boot-bg);
         background-image:
+          radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.11), transparent 55%),
           linear-gradient(to right, var(--boot-grid) 1px, transparent 1px),
           linear-gradient(to bottom, var(--boot-grid) 1px, transparent 1px);
-        background-size: 32px 32px;
+        background-size: 100% 100%, 32px 32px, 32px 32px;
         color: var(--boot-text);
         font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
         direction: ltr;
@@ -83,51 +85,54 @@
       }
       html[data-surface='swiss-light'] #vc-boot-loader,
       html[data-theme='light'] #vc-boot-loader {
-        --boot-bg: #e9e7e1;
-        --boot-panel: #f5f4f0;
-        --boot-border: rgba(18, 18, 16, 0.18);
-        --boot-grid: rgba(18, 18, 16, 0.048);
-        --boot-text: #141413;
-        --boot-muted: #64635d;
-        --boot-track: rgba(18, 18, 16, 0.1);
+        --boot-bg: #eef2f7;
+        --boot-panel: #ffffff;
+        --boot-elev: #f4f7fc;
+        --boot-border: rgba(15, 23, 42, 0.12);
+        --boot-grid: rgba(15, 23, 42, 0.04);
+        --boot-text: #0f172a;
+        --boot-muted: #64748b;
+        --boot-track: rgba(15, 23, 42, 0.09);
         --boot-accent-active: var(--boot-accent, #2563eb);
       }
       html[data-surface='mineral'] #vc-boot-loader {
-        --boot-bg: #090c0c;
-        --boot-panel: #0f1314;
+        --boot-bg: #090e0e;
+        --boot-panel: #101718;
+        --boot-elev: #162022;
       }
       html[data-surface='bronze'] #vc-boot-loader {
-        --boot-bg: #0d0b0a;
-        --boot-panel: #141110;
+        --boot-bg: #0e0c0a;
+        --boot-panel: #161311;
+        --boot-elev: #1e1a17;
       }
       html[data-surface='monochrome'] #vc-boot-loader {
-        --boot-bg: #080808;
-        --boot-panel: #0e0e0e;
+        --boot-bg: #09090b;
+        --boot-panel: #111114;
+        --boot-elev: #19191d;
       }
       #vc-boot-loader.is-done {
         opacity: 0;
         pointer-events: none;
       }
       .vc-boot-card {
-        width: min(296px, calc(100vw - 32px));
+        width: min(312px, calc(100vw - 32px));
         background: var(--boot-panel);
         border: 1px solid var(--boot-border);
-        border-top: 2px solid var(--boot-accent-active);
-        border-radius: 3px;
-        padding: 20px 20px 16px;
+        border-radius: 16px;
+        padding: 22px 22px 18px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
-        box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.55);
+        gap: 16px;
+        box-shadow: 0 28px 64px -18px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
       }
       .vc-boot-head {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 13px;
       }
       .vc-boot-logo {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
         flex-shrink: 0;
       }
       .vc-boot-trace-c {
@@ -141,31 +146,32 @@
       .vc-boot-brand {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 3px;
         min-width: 0;
       }
       .vc-boot-wordmark {
         font-family: 'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
-        font-size: 14.5px;
+        font-size: 15px;
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.04em;
         line-height: 1.1;
       }
       .vc-boot-wordmark span {
-        font-weight: 400;
+        font-weight: 500;
         color: var(--boot-muted);
       }
       .vc-boot-sub {
         font-family: 'IBM Plex Mono', ui-monospace, monospace;
         font-size: 9.8px;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
         color: var(--boot-muted);
       }
       .vc-boot-track {
         position: relative;
         width: 100%;
-        height: 2px;
+        height: 4px;
+        border-radius: 999px;
         background: var(--boot-track);
         overflow: hidden;
       }
@@ -173,7 +179,8 @@
         position: absolute;
         inset-block: 0;
         left: 0;
-        width: 42%;
+        width: 44%;
+        border-radius: 999px;
         background: var(--boot-accent-active);
         animation: vcBootSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
@@ -183,7 +190,7 @@
         justify-content: space-between;
         font-family: 'IBM Plex Mono', ui-monospace, monospace;
         font-size: 9.5px;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.04em;
         color: var(--boot-muted);
       }
       @keyframes vcBootSweep {
@@ -197,7 +204,7 @@
       }
       @keyframes vcBootPulse {
         0%, 100% { opacity: 1; }
-        50% { opacity: 0.4; }
+        50% { opacity: 0.45; }
       }
       @media (prefers-reduced-motion: reduce) {
         #vc-boot-loader, .vc-boot-bar, .vc-boot-trace-c, .vc-boot-pad-pulse {
@@ -224,11 +231,11 @@
       <div class="vc-boot-card">
         <div class="vc-boot-head">
           <svg class="vc-boot-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect x="1" y="1" width="30" height="30" rx="3" fill="var(--boot-bg)" stroke="var(--boot-border)" stroke-width="1.25" />
-            <path class="vc-boot-trace-c" d="M23.5 8.5H12L8.5 12V20L12 23.5H19.5" stroke="var(--boot-text)" stroke-width="2.5" stroke-linecap="square" />
-            <path d="M15.5 12.5V19H23.5" stroke="var(--boot-accent-active)" stroke-width="2.5" stroke-linecap="square" />
-            <circle cx="23.5" cy="8.5" r="2.1" fill="var(--boot-bg)" stroke="var(--boot-text)" stroke-width="1.6" />
-            <circle class="vc-boot-pad-pulse" cx="23.5" cy="19" r="2.25" fill="var(--boot-accent-active)" />
+            <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="7.5" fill="var(--boot-elev)" stroke="var(--boot-border)" stroke-width="1.25" />
+            <path class="vc-boot-trace-c" d="M22.5 8.75H12.5C10 8.75 8.75 10 8.75 12.5V19.5C8.75 22 10 23.25 12.5 23.25H19.25" stroke="var(--boot-text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M15.25 12.75V18.25C15.25 18.8 15.7 19.25 16.25 19.25H22.5" stroke="var(--boot-accent-active)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="23" cy="8.75" r="2.1" fill="var(--boot-elev)" stroke="var(--boot-text)" stroke-width="1.7" />
+            <circle class="vc-boot-pad-pulse" cx="23" cy="19.25" r="2.3" fill="var(--boot-accent-active)" />
           </svg>
           <div class="vc-boot-brand">
             <div class="vc-boot-wordmark">CIRCUIT<span>LOFT</span></div>
